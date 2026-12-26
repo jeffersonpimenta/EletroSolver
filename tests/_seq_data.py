@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from EletroSolver import Barra, SistemaPotencia
-from Faltas import Carga, EstudoCurtoCircuito, Gerador, Ramo
+from Faltas import EstudoCurtoCircuito, Gerador, Ramo
 
 
 def sistema_dummy(n):
@@ -53,7 +53,7 @@ def estudo_2barras(cargas=None, incluir_cargas=True):
 
 def injecao_kcl(estudo, res, seq=1):
     """Reconstroi a injecao de corrente de falta por barra a partir das
-    contribuicoes (gerador + carga + ramos), para a sequencia `seq`.
+    contribuicoes (gerador + carga + shunt + ramos), para a sequencia `seq`.
 
     Deve resultar em I_seq na barra em falta e ~0 nas demais (KCL).
     """
@@ -66,7 +66,19 @@ def injecao_kcl(estudo, res, seq=1):
     for s in res.get("contrib_shunt_linha", []):
         inj[s["barra"] - 1] += s["I_seq"][seq]
     for lin, r in zip(res["contrib_linha"], estudo.ramos):
-        I = lin["I_seq"][seq]   # corrente de->para (sai de 'de', chega em 'para')
-        inj[r.de - 1] -= I
-        inj[r.para - 1] += I
+        # I_seq sai de 'de' para o ramo; I_seq_para sai do ramo e entra em 'para'
+        inj[r.de - 1] -= lin["I_seq"][seq]
+        inj[r.para - 1] += lin["I_seq_para"][seq]
     return inj
+
+
+TIPOS = ("trifasica", "monofasica", "bifasica", "bifasica_terra")
+
+
+def verificar_kcl(estudo, res, atol=1e-9):
+    """KCL nas tres sequencias: I_seq na barra em falta e zero nas demais."""
+    for seq in range(3):
+        esperado = np.zeros(estudo.n, dtype=complex)
+        esperado[res["barra"] - 1] = res["I_seq"][seq]
+        np.testing.assert_allclose(injecao_kcl(estudo, res, seq), esperado,
+                                   atol=atol, err_msg=f"sequencia {seq}")

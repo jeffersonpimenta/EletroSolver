@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from Faltas import A, EstudoCurtoCircuito
+from Faltas import A
 from _seq_data import estudo_1barra, estudo_2barras, injecao_kcl
 
 

@@ -8,7 +8,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from Faltas import EstudoCurtoCircuito, Gerador, Ramo
-from _seq_data import estudo_1barra, estudo_2barras, sistema_dummy
+from _seq_data import estudo_1barra, sistema_dummy
 
 
 def test_exige_gerador():

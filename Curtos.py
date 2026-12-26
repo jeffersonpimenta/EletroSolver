@@ -72,10 +72,11 @@ for g in res["contrib_gerador"]:
     Ig = g["I_fase"]["a"]
     print(f"  G{g['barra']}: {abs(Ig):.4f} pu = "
           f"{est.corrente_kA(Ig, KV_BASE):.4f} kA")
-print("Contribuicao das linhas (fase a):")
+print("Contribuicao das linhas (fase a, saindo de 'de' | chegando em 'para'):")
 for lin in res["contrib_linha"]:
-    Il = lin["I_fase"]["a"]
-    print(f"  {lin['linha']}: {abs(Il):.4f} pu")
+    I_de = lin["I_fase"]["a"]
+    I_para = lin["I_fase_para"]["a"]
+    print(f"  {lin['linha']}: {abs(I_de):.4f} pu | {abs(I_para):.4f} pu")
 print("Contribuicao das cargas (fase a):")
 for c in res["contrib_carga"]:
     Ic = c["I_fase"]["a"]
