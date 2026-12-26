@@ -27,6 +27,10 @@ EletroSolver é uma biblioteca Python para análise de sistemas de energia, ofer
   gerando reativo (carregamento capacitivo)
 - Após `calcular_fluxo()`, P e Q da slack e Q das barras PV são atualizados
   com os valores resolvidos (refletidos também em `exportar()`)
+- Limites de reativo opcionais nas barras PV (`Barra(..., Qmin=, Qmax=)`): a barra
+  que atinge o limite passa a ter Q fixo e aparece em `sistema.pv_limitadas`; o
+  set-point de tensão fica em `barra.Vset`
+- Se o método não convergir, as barras mantêm o estado anterior
 - Determinação de tensão e ângulo de fase
 - Relatórios sobre o estado do sistema
 
@@ -41,6 +45,14 @@ EletroSolver é uma biblioteca Python para análise de sistemas de energia, ofer
   padrão, com sua contribuição capacitiva à corrente de falta
 - Tensão pré-falta selecionável (flat 1∠0 pu, padrão, ou solução do fluxo)
 - Tensões pós-falta em todas as barras e contribuições por gerador, linha e carga
+- Contribuições nas duas extremidades de cada ramo: `I_seq`/`I_fase` (saindo de
+  `de`) e `I_seq_para`/`I_fase_para` (chegando em `para`)
+- Defasagem de transformadores: `Dyn` e `YNd` usam +30° por padrão (`para`
+  adiantada em relação a `de`). Ajuste com `Ramo(..., defasagem=graus)` ou desligue
+  com `EstudoCurtoCircuito(..., incluir_defasagem=False)`. A corrente na barra em
+  falta não depende da defasagem
+- Barras sem caminho de terra em sequência zero não impedem o estudo das demais;
+  nelas, uma falta à terra levanta `LinAlgError`
 - Conversão para kA e potência de curto-circuito (MVA)
 
 ## Componentes Principais
@@ -61,6 +73,10 @@ EletroSolver é uma biblioteca Python para análise de sistemas de energia, ofer
   - Computação de trânsito e perdas
   - Visualização do estado do sistema
 
+### Função `montar_ybus`
+- `montar_ybus(n, linhas, shunts=None)`: Ybus pelo modelo pi com tap; `shunts` é
+  um dicionário `{barra (1-based): G + jB em pu}`
+
 ### Dataclass `Linha`
 - Dados de ramo para trânsito/perdas exatos: `de`, `para`, `z` (impedância
   série), `b` (susceptância shunt total, modelo pi) e `tap` (lado `de`)
@@ -79,8 +95,7 @@ EletroSolver é uma biblioteca Python para análise de sistemas de energia, ofer
 
 ### Análise Simples de Sistema de Potência
 ```python
-from EletroSolver import Barra, Linha, SistemaPotencia
-import numpy as np
+from EletroSolver import Barra, Linha, SistemaPotencia, montar_ybus
 
 # Define configurações de barras
 barras = [
@@ -101,15 +116,8 @@ linhas = [
     Linha(4, 5, z=0.05 + 0.1j),
 ]
 
-# Monta a matriz Y a partir dos ramos
-Y = np.zeros((len(barras), len(barras)), dtype=complex)
-for lin in linhas:
-    i, j = lin.de - 1, lin.para - 1
-    ys = 1 / lin.z
-    Y[i, i] += ys
-    Y[j, j] += ys
-    Y[i, j] -= ys
-    Y[j, i] -= ys
+# Monta a matriz Y a partir dos ramos (shunts de barra: shunts={9: 0.19j})
+Y = montar_ybus(len(barras), linhas)
 
 # Cria e analisa sistema de potência
 # (linhas= é opcional: habilita trânsito/perdas exatos por ramo,
@@ -207,11 +215,15 @@ git clone https://github.com/jeffersonpimenta/EletroSolver.git
 
 # Instala dependências
 pip install -r requirements.txt
+
+# Ou instala como pacote, a partir do GitHub
+pip install "eletrosolver @ git+https://github.com/jeffersonpimenta/EletroSolver.git"
 ```
 
 ## Dependências
 - NumPy
-- Python 3.7+
+- Python 3.9+
+- SciPy (opcional): acelera redes esparsas a partir de 500 barras
 
 ## Testes
 

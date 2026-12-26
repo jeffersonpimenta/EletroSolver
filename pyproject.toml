@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eletrosolver"
+version = "0.2.0"
+description = "Fluxo de potência (Newton-Raphson) e curto-circuito por componentes simétricas."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0" }
+dependencies = ["numpy>=1.20"]
+
+[project.optional-dependencies]
+esparso = ["scipy>=1.7"]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools]
+py-modules = ["EletroSolver", "Faltas"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
