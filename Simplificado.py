@@ -1,5 +1,6 @@
-from EletroSolver import Barra, Linha, SistemaPotencia
-import numpy as np
+import cmath
+
+from EletroSolver import Barra, Linha, SistemaPotencia, montar_ybus
 
 # Uso simplificado
 
@@ -23,14 +24,7 @@ linhas = [
 ]
 
 # Monta a matriz Y a partir dos ramos
-Y = np.zeros((len(barras), len(barras)), dtype=complex)
-for lin in linhas:
-    i, j = lin.de - 1, lin.para - 1
-    ys = 1 / lin.z
-    Y[i, i] += ys
-    Y[j, j] += ys
-    Y[i, j] -= ys
-    Y[j, i] -= ys
+Y = montar_ybus(len(barras), linhas)
 
 # Criar o sistema e calcular fluxo (linhas= habilita trânsito exato por ramo)
 sistema = SistemaPotencia(barras, Y, linhas=linhas)
@@ -40,7 +34,6 @@ sistema.calcular_fluxo()
 transito_12 = sistema.transito(1, 2)
 print(f"Trânsito de potência de Barra 1 para Barra 2: {transito_12['S_ij']:.4f}")
 
-import cmath
 magnitude = abs(sistema.transito(3, 4)["S_ij"])  # Magnitude
 angulo = cmath.phase(sistema.transito(3, 4)["S_ij"])  # ângulo
 print(f"Trânsito de 3 para 4: {magnitude:.4f} /_ {angulo:.4f} pu")

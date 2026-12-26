@@ -1,2 +1,4 @@
 -r requirements.txt
 pytest>=7.0
+# Opcional: acelera redes grandes e esparsas (>= 500 barras); sem ele usa-se NumPy.
+# scipy>=1.7

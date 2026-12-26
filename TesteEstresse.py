@@ -6,7 +6,7 @@ n_barras = 1000
 # Gera as barras com diferentes tipos
 barras = [
     Barra(indice=i, 
-          tipo=(3 if i == 0 else np.random.choice([1, 2])),  # Slack é a primeira, outras são PQ ou PV
+          tipo=(3 if i == 0 else int(np.random.choice([1, 2]))),  # Slack é a primeira, outras são PQ ou PV
           V=1.0 + np.random.uniform(-0.05, 0.05),  # Tensão inicial com pequenas variações
           theta=0.0,  # Ângulo inicial
           P=np.random.uniform(-1.0, 1.0) if i > 0 else 0.0,  # Potência ativa
@@ -29,17 +29,19 @@ for i in range(n_barras):
     Y[i, i] = -np.sum(Y[i, :])
     
 print("Sistema Desafio Gerado:")
-for barra in barras:
+for barra in barras[:10]:
     print(f"Barra {barra.indice + 1}: Tipo={barra.tipo}, V={barra.V:.4f}, P={barra.P:.4f}, Q={barra.Q:.4f}")
-print("\nMatriz Y:")
-print(Y)  
-    
-    
+print(f"... ({n_barras} barras no total)")
+print(f"\nMatriz Y: {n_barras}x{n_barras}, densidade {np.count_nonzero(Y) / Y.size:.1%}")
+
 sistema = SistemaPotencia(barras, Y)
 sistema.calcular_fluxo()
 
 print(f"Convergência em {sistema.convergencia} iterações com tempo de {sistema.tempo*1000:.4f} ms")
 
-sistema.imprimir_estado()
+print(f"Convergiu: {sistema.convergiu}")
+tensoes = [barra.V for barra in barras]
+print(f"Tensões finais: mín. {min(tensoes):.4f} pu, máx. {max(tensoes):.4f} pu")
+#sistema.imprimir_estado()
 #sistema.imprimir_transito()
 #sistema.imprimir_perdas()
